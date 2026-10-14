@@ -16,6 +16,11 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
 <section class="hero">
   <div class="hero__logo" aria-hidden="true">
     <Fragment set:html={logoSvg.default} />
+    <svg class="hero__sparkles" viewBox="0 0 36 36" fill="currentColor">
+      <path class="sparkle" d="M15 7Q15 14 22 14Q15 14 15 21Q15 14 8 14Q15 14 15 7Z" />
+      <path class="sparkle" d="M29 1Q29 6 34 6Q29 6 29 11Q29 6 24 6Q29 6 29 1Z" />
+      <path class="sparkle" d="M27.5 21.5Q27.5 25 31 25Q27.5 25 27.5 28.5Q27.5 25 24 25Q27.5 25 27.5 21.5Z" />
+    </svg>
   </div>
   <h1 class="hero__name">{t('hero.name')}</h1>
   <p class="hero__bio">
@@ -38,7 +43,7 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
     </HoverSticker>
     <Fragment set:html={t('hero.bio_1_lemonims')} />
     {' '}
-    <a class="hero__link" href="https://github.com/itsarodav" target="_blank" rel="noopener noreferrer">
+    <a class="hero__link" href="https://github.com/itsarodav" target="_blank" rel="noopener noreferrer" data-logo-react>
       arodav
       <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
     </a>
@@ -58,11 +63,28 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
     }
 
     &__logo {
+      position: relative;
       margin-bottom: $space-6;
 
       :global(svg) {
         width: 48px;
         height: 48px;
+      }
+
+      // Sits off the logo's top-right corner; GSAP pops it when the arodav link is hovered
+      .hero__sparkles {
+        position: absolute;
+        top: -14px;
+        left: 32px;
+        width: 36px;
+        height: 36px;
+        color: $color-sparkle;
+        overflow: visible;
+        pointer-events: none;
+
+        :global(.sparkle) {
+          opacity: 0;
+        }
       }
     }
 
@@ -114,6 +136,15 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
 
 <script>
   import { gsap } from 'gsap';
+  import { CustomEase } from 'gsap/CustomEase';
+
+  gsap.registerPlugin(CustomEase);
+
+  // Mirrors $ease-out in styles/tokens/_motion.scss
+  const easeOut = CustomEase.create('ease-out', 'M0,0 C0.23,1 0.32,1 1,1');
+
+  // True while the logo reacts to the arodav link; cursor-follow and blink stand aside
+  let isReacting = false;
 
   function initLogoAnimation() {
     const logo = document.querySelector('.hero__logo');
@@ -164,6 +195,7 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
       } else {
         // Desktop: follow cursor
         document.addEventListener('mousemove', (e) => {
+          if (isReacting) return;
           const rect = svg.getBoundingClientRect();
           const svgCenterX = rect.left + rect.width / 2;
           const svgCenterY = rect.top + rect.height / 2;
@@ -187,6 +219,7 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
     // --- Blink every 4 seconds ---
     if (pupilLeft && pupilRight) {
       function blink() {
+        if (isReacting) return;
         gsap.timeline()
           .to([pupilLeft, pupilRight], {
             scaleY: 0.05,
@@ -204,6 +237,71 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
         blink();
         setInterval(blink, 3000);
       }, 2500);
+    }
+
+    // --- Recognition: hovering the arodav link makes the logo notice its own name ---
+    const selfLink = document.querySelector<HTMLElement>('[data-logo-react]');
+    const sparkles = logo.querySelectorAll('.sparkle');
+
+    if (selfLink && pupilLeft && pupilRight) {
+      const pupils = [pupilLeft, pupilRight];
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Sparkles come in two waves: the big one first, then the two small ones together
+      const [firstSparkle, ...restSparkles] = Array.from(sparkles);
+      let reaction: gsap.core.Timeline | null = null;
+
+      const blinkAt = (tl: gsap.core.Timeline, at: number) => tl
+        .to(pupils, { scaleY: 0.05, duration: 0.07, ease: 'power2.in' }, at)
+        .to(pupils, { scaleY: 1, duration: 0.1, ease: 'power2.out' }, at + 0.07);
+
+      const sparkleIn = (tl: gsap.core.Timeline, targets: Element[], at: number) => {
+        if (reduceMotion) {
+          return tl.fromTo(targets, { opacity: 0 }, {
+            opacity: 1, duration: 0.15, yoyo: true, repeat: 1, repeatDelay: 0.15,
+          }, at);
+        }
+        return tl
+          .fromTo(targets,
+            { opacity: 1, scale: 0, rotation: -45, transformOrigin: '50% 50%' },
+            { scale: 1, rotation: 0, duration: 0.2, ease: easeOut },
+            at)
+          .to(targets, { scale: 0, rotation: 45, duration: 0.18, ease: 'power2.in' }, at + 0.28);
+      };
+
+      function react() {
+        isReacting = true;
+        reaction?.kill();
+        reaction = gsap.timeline();
+
+        // Two quick happy blinks, one per hop
+        blinkAt(reaction, 0.05);
+        blinkAt(reaction, 0.33);
+
+        sparkleIn(reaction, [firstSparkle], 0.05);
+        sparkleIn(reaction, restSparkles, 0.33);
+
+        if (reduceMotion) return;
+
+        // Double hop: a big one, then a smaller one tilting the other way
+        reaction
+          .to(svg, { y: -5, rotation: -10, duration: 0.15, ease: easeOut }, 0)
+          .to(svg, { y: 0, rotation: 0, duration: 0.13, ease: 'power2.in' }, 0.15)
+          .to(svg, { y: -3, rotation: 7, duration: 0.12, ease: easeOut }, 0.28)
+          .to(svg, { y: 0, rotation: 0, duration: 0.28, ease: 'back.out(2.5)' }, 0.4);
+      }
+
+      function release() {
+        reaction?.kill();
+        reaction = gsap.timeline({ onComplete: () => { isReacting = false; } })
+          .to(pupils, { scaleY: 1, duration: 0.1, ease: easeOut }, 0)
+          .to(svg, { y: 0, rotation: 0, duration: 0.15, ease: easeOut }, 0)
+          .to(sparkles, { opacity: 0, duration: 0.12 }, 0);
+      }
+
+      selfLink.addEventListener('mouseenter', react);
+      selfLink.addEventListener('focus', react);
+      selfLink.addEventListener('mouseleave', release);
+      selfLink.addEventListener('blur', release);
     }
 
   }

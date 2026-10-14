@@ -1,29 +1,53 @@
 ---
-// Wraps inline content (usually a link) and pops a logo sticker above it on hover/focus.
+// Wraps content (usually a link) and pops an image sticker above it on hover/focus.
 // The sticker is decorative: the wrapped link already carries the accessible name.
 interface Props {
   src: string;
   width: number;
   height: number;
   tilt?: number;
+  // 'center' floats over the middle of inline links; 'end' hugs the right edge of full-width rows
+  align?: 'center' | 'end';
+  // Block wrappers keep full-width content (like project rows) laid out as before
+  block?: boolean;
+  cardWidth?: string;
 }
 
-const { src, width, height, tilt = -3 } = Astro.props;
+const {
+  src,
+  width,
+  height,
+  tilt = -3,
+  align = 'center',
+  block = false,
+  cardWidth = '7rem',
+} = Astro.props;
+
+const Tag = block ? 'div' : 'span';
 ---
 
-<span class="hover-sticker" style={`--sticker-tilt: ${tilt}deg;`}>
+<Tag
+  class:list={['hover-sticker', `hover-sticker--${align}`, { 'hover-sticker--block': block }]}
+  style={`--sticker-tilt: ${tilt}deg; --sticker-width: ${cardWidth};`}
+>
   <slot />
   <span class="hover-sticker__card" aria-hidden="true">
     <img src={src} width={width} height={height} alt="" decoding="async" />
   </span>
-</span>
+</Tag>
 
 <style lang="scss">
   @use '../styles/tokens' as *;
 
   .hover-sticker {
+    --sticker-x: -50%;
+
     position: relative;
     display: inline-block;
+
+    &--block {
+      display: block;
+    }
 
     &__card {
       position: absolute;
@@ -32,14 +56,14 @@ const { src, width, height, tilt = -3 } = Astro.props;
       z-index: $z-sticker;
       display: block;
       // Fixed width: an absolute box inside a short inline link would otherwise shrink to the link's width
-      width: 8.5rem;
+      width: var(--sticker-width);
       border: 3px solid $color-white;
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.25), 0 4px 8px -4px rgba(0, 0, 0, 0.15);
       pointer-events: none;
       opacity: 0;
-      transform: translateX(-50%) translateY(6px) scale(0.92) rotate(0deg);
+      transform: translateX(var(--sticker-x)) translateY(6px) scale(0.92) rotate(0deg);
       transform-origin: bottom center;
       transition:
         opacity $duration-fast $ease-out,
@@ -52,6 +76,16 @@ const { src, width, height, tilt = -3 } = Astro.props;
       }
     }
 
+    &--end {
+      --sticker-x: 0;
+    }
+
+    &--end &__card {
+      left: auto;
+      right: $space-8;
+      transform-origin: bottom right;
+    }
+
     // Touch devices tap straight through to the link, so stickers are pointer-only
     @media (hover: none), (pointer: coarse) {
       &__card {
@@ -62,7 +96,7 @@ const { src, width, height, tilt = -3 } = Astro.props;
     &:hover &__card,
     &:has(:focus-visible) &__card {
       opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1) rotate(var(--sticker-tilt));
+      transform: translateX(var(--sticker-x)) translateY(0) scale(1) rotate(var(--sticker-tilt));
       transition:
         opacity $duration-base $ease-out,
         transform $duration-base $ease-out;
@@ -72,7 +106,7 @@ const { src, width, height, tilt = -3 } = Astro.props;
       &__card,
       &:hover &__card,
       &:has(:focus-visible) &__card {
-        transform: translateX(-50%) rotate(var(--sticker-tilt));
+        transform: translateX(var(--sticker-x)) rotate(var(--sticker-tilt));
       }
     }
   }

@@ -15,10 +15,10 @@ const lang = 'es';
 const t = useTranslations(lang);
 
 const projects = [
-  { icon: 'terminal', name: t('work.mdds.name'), description: t('work.mdds.description'), href: '/es/mdds', external: false },
-  { icon: 'theme', name: t('work.linkims.name'), description: t('work.linkims.description'), href: '/es/linkims', external: false },
-  { icon: 'album', name: t('work.riffims.name'), description: t('work.riffims.description'), href: '/es/riffims', external: false },
-  { icon: 'bundle-box', name: t('work.prelude.name'), description: t('work.prelude.description'), href: '/es/prelude', external: false },
+  { icon: 'terminal', name: t('work.mdds.name'), description: t('work.mdds.description'), href: '/es/mdds', external: false, cover: '/assets/mdds-sticker.webp' },
+  { icon: 'theme', name: t('work.linkims.name'), description: t('work.linkims.description'), href: '/es/linkims', external: false, cover: '/assets/linkims-sticker.webp' },
+  { icon: 'album', name: t('work.riffims.name'), description: t('work.riffims.description'), href: '/es/riffims', external: false, cover: '/assets/riffims-sticker.webp' },
+  { icon: 'bundle-box', name: t('work.prelude.name'), description: t('work.prelude.description'), href: '/es/prelude', external: false, cover: '/assets/prelude-ic-sticker.webp' },
 ];
 
 const articles = [
@@ -37,13 +37,15 @@ const articles = [
     <section class="section">
       <SectionTitle title={t('section.work')} />
       <div class="work-list">
-        {projects.map((project) => (
+        {projects.map((project, i) => (
           <ProjectCard
             icon={project.icon}
             name={project.name}
             description={project.description}
             href={project.href}
             external={'external' in project ? project.external : true}
+            cover={project.cover}
+            coverTilt={i % 2 === 0 ? -3 : 3}
           />
         ))}
       </div>

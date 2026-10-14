@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import HoverSticker from './HoverSticker.astro';
 
 interface Props {
   icon: string;
@@ -8,27 +9,38 @@ interface Props {
   href: string;
   ariaLabel?: string;
   external?: boolean;
+  // Case study cover shown as a hover sticker (420×280 thumbnail)
+  cover?: string;
+  coverTilt?: number;
 }
 
-const { icon, name, description, href, ariaLabel, external = true } = Astro.props;
+const { icon, name, description, href, ariaLabel, external = true, cover, coverTilt = -3 } = Astro.props;
 const isExternal = external && href !== '#';
+
+// Rows with a cover pop it as a sticker; the rest render the bare link
+const Wrapper = cover ? HoverSticker : Fragment;
+const wrapperProps = cover
+  ? { src: cover, width: 420, height: 280, tilt: coverTilt, align: 'end', block: true, cardWidth: '12.5rem' }
+  : {};
 ---
 
-<a
-  class="project-card"
-  href={href}
-  {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-  aria-label={ariaLabel || `${name} -${description}`}
->
-  <Icon name={icon} size={24} role="decorative" />
-  <div class="project-card__content">
-    <span class="project-card__name">{name}</span>
-    <span class="project-card__description">{description}</span>
-  </div>
-  <div class="project-card__arrow">
-    <Icon name={isExternal ? 'arrow-out' : 'arrow-right'} size={20} role="decorative" />
-  </div>
-</a>
+<Wrapper {...wrapperProps}>
+  <a
+    class="project-card"
+    href={href}
+    {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    aria-label={ariaLabel || `${name} -${description}`}
+  >
+    <Icon name={icon} size={24} role="decorative" />
+    <div class="project-card__content">
+      <span class="project-card__name">{name}</span>
+      <span class="project-card__description">{description}</span>
+    </div>
+    <div class="project-card__arrow">
+      <Icon name={isExternal ? 'arrow-out' : 'arrow-right'} size={20} role="decorative" />
+    </div>
+  </a>
+</Wrapper>
 
 <style lang="scss">
   @use '../styles/tokens' as *;
