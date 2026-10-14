@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import HoverSticker from './HoverSticker.astro';
 import { useTranslations, type Lang } from '@/i18n';
 
 interface Props {
@@ -20,12 +21,22 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
   <p class="hero__bio">
     <Fragment set:html={t('hero.bio_1a')} />
     {' '}
-    <a class="hero__link" href="https://letmino.ai/" target="_blank" rel="noopener noreferrer">
-      LETMINO
-      <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
-    </a>
+    <HoverSticker src="/assets/letmino-sticker.webp" width={288} height={125} tilt={-4}>
+      <a class="hero__link" href="https://letmino.ai/" target="_blank" rel="noopener noreferrer">
+        LETMINO
+        <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
+      </a>
+    </HoverSticker>
     <span class="hero__formerly">{t('hero.formerly')}</span>
     <Fragment set:html={t('hero.bio_1b')} />
+    {' '}
+    <HoverSticker src="/assets/lemonims-sticker.svg" width={587} height={253} tilt={3}>
+      <a class="hero__link" href="https://link.lemonims.com/" target="_blank" rel="noopener noreferrer">
+        Lemonims
+        <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
+      </a>
+    </HoverSticker>
+    <Fragment set:html={t('hero.bio_1_lemonims')} />
     {' '}
     <a class="hero__link" href="https://github.com/itsarodav" target="_blank" rel="noopener noreferrer">
       arodav

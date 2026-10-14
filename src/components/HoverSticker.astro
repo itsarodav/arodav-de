@@ -1,0 +1,79 @@
+---
+// Wraps inline content (usually a link) and pops a logo sticker above it on hover/focus.
+// The sticker is decorative: the wrapped link already carries the accessible name.
+interface Props {
+  src: string;
+  width: number;
+  height: number;
+  tilt?: number;
+}
+
+const { src, width, height, tilt = -3 } = Astro.props;
+---
+
+<span class="hover-sticker" style={`--sticker-tilt: ${tilt}deg;`}>
+  <slot />
+  <span class="hover-sticker__card" aria-hidden="true">
+    <img src={src} width={width} height={height} alt="" decoding="async" />
+  </span>
+</span>
+
+<style lang="scss">
+  @use '../styles/tokens' as *;
+
+  .hover-sticker {
+    position: relative;
+    display: inline-block;
+
+    &__card {
+      position: absolute;
+      bottom: calc(100% + #{$space-2});
+      left: 50%;
+      z-index: $z-sticker;
+      display: block;
+      // Fixed width: an absolute box inside a short inline link would otherwise shrink to the link's width
+      width: 8.5rem;
+      border: 3px solid $color-white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.25), 0 4px 8px -4px rgba(0, 0, 0, 0.15);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-50%) translateY(6px) scale(0.92) rotate(0deg);
+      transform-origin: bottom center;
+      transition:
+        opacity $duration-fast $ease-out,
+        transform $duration-fast $ease-out;
+
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
+
+    // Touch devices tap straight through to the link, so stickers are pointer-only
+    @media (hover: none), (pointer: coarse) {
+      &__card {
+        display: none;
+      }
+    }
+
+    &:hover &__card,
+    &:has(:focus-visible) &__card {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1) rotate(var(--sticker-tilt));
+      transition:
+        opacity $duration-base $ease-out,
+        transform $duration-base $ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &__card,
+      &:hover &__card,
+      &:has(:focus-visible) &__card {
+        transform: translateX(-50%) rotate(var(--sticker-tilt));
+      }
+    }
+  }
+</style>
