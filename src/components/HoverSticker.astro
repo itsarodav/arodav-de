@@ -203,11 +203,14 @@ const followsCursor = align === 'cursor';
         window.removeEventListener('scroll', onScroll);
       });
 
-      // Keyboard focus has no pointer: park the sticker above the row's right end
+      // Keyboard focus has no pointer: park the sticker just above the link,
+      // centred on inline links and at the right end of full-width rows
+      const isBlock = sticker.classList.contains('hover-sticker--block');
       sticker.addEventListener('focusin', () => {
         if (pointer) return;
         const rect = sticker.getBoundingClientRect();
-        moveTo(rect.width - 32 - card.offsetWidth / 2, -(card.offsetHeight / 2 + 8), true);
+        const x = isBlock ? rect.width - 32 - card.offsetWidth / 2 : rect.width / 2;
+        moveTo(x, -(card.offsetHeight / 2 + 8), true);
       });
     });
   }

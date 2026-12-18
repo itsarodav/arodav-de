@@ -26,7 +26,7 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
   <p class="hero__bio">
     <Fragment set:html={t('hero.bio_1a')} />
     {' '}
-    <HoverSticker src="/assets/letmino-sticker.webp" width={288} height={125} tilt={-4}>
+    <HoverSticker src="/assets/letmino-sticker.webp" width={288} height={125} tilt={-4} align="cursor">
       <a class="hero__link" href="https://letmino.ai/" target="_blank" rel="noopener noreferrer">
         LETMINO
         <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
@@ -35,7 +35,7 @@ const logoSvg = await import('/src/icons/arodav-profilee.svg?raw');
     <span class="hero__formerly">{t('hero.formerly')}</span>
     <Fragment set:html={t('hero.bio_1b')} />
     {' '}
-    <HoverSticker src="/assets/lemonims-sticker.svg" width={587} height={253} tilt={3}>
+    <HoverSticker src="/assets/lemonims-sticker.svg" width={587} height={253} tilt={3} align="cursor">
       <a class="hero__link" href="https://link.lemonims.com/" target="_blank" rel="noopener noreferrer">
         Lemonims
         <Icon name="arrow-out" size={14} color="currentColor" role="decorative" />
