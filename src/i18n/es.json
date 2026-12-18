@@ -14,12 +14,12 @@
   "nav.main": "Navegación principal",
 
   "hero.name": "Andrea Robles Dávila",
-  "hero.bio_1a": "Soy Design Engineer. Actualmente en",
-  "hero.formerly": " (antes conocida como ODILO)",
-  "hero.bio_1b": ", donde lidero el sistema de diseño de &ldquo;Memoria Digital&rdquo;. También construyendo",
-  "hero.bio_1_lemonims": ", un sello creativo para artistas independientes, de principio a fin. Todo lo demás, bajo",
+  "hero.bio_1a": "Soy Design Engineer. En",
+  "hero.formerly": " (antes ODILO)",
+  "hero.bio_1b": " lidero el sistema de diseño de sus productos de archivo digital y preservación, que usan más de 100 instituciones públicas y privadas en seis idiomas para que sus documentos sigan siendo legibles durante décadas. También construyo",
+  "hero.bio_1_lemonims": ", un sello creativo para artistas independientes, de principio a fin. Todo lo demás vive bajo",
   "hero.bio_1c": ".",
-  "hero.bio_2": "Trabajo en la capa sobre la que otros desarrolladores construyen. Nombrado, estados, variantes y edge cases se deciden antes de que nadie más tenga que pensar en ellos. La misma persona decidiendo en diseño y llevándolo a código, así lo que se diseña es lo que se lanza.",
+  "hero.bio_2": "Trabajo en la capa sobre la que construyen otros desarrolladores: nombres, estados, variantes y casos límite, resueltos antes de que nadie más tenga que pensar en ellos. Tomo esas decisiones en diseño y también las llevo a código, así que lo que se diseña es lo que se lanza.",
 
   "section.work": "Trabajo",
   "section.experience": "Experiencia",

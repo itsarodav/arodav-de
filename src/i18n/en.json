@@ -14,12 +14,12 @@
   "nav.main": "Main navigation",
 
   "hero.name": "Andrea Robles Dávila",
-  "hero.bio_1a": "I'm a Design Engineer. Currently at",
+  "hero.bio_1a": "I'm a Design Engineer. At",
   "hero.formerly": " (formerly ODILO)",
-  "hero.bio_1b": ", where I own the design system for &ldquo;Memoria Digital&rdquo;. Also building",
+  "hero.bio_1b": " I own the design system across the digital archive and preservation products, used by 100+ public and private institutions in six languages to keep records readable for decades. I'm also building",
   "hero.bio_1_lemonims": ", a creative label for independent artists, end to end. Everything else lives under",
   "hero.bio_1c": ".",
-  "hero.bio_2": "I work on the layer other developers build on top of. Naming, states, variants and edge cases are decided before anyone else has to think about them. Same person deciding it in design and shipping it in code, so what gets designed is what gets shipped.",
+  "hero.bio_2": "I work on the layer other developers build on: naming, states, variants and edge cases, settled before anyone else has to think about them. I make those calls in design and carry them into code, so what gets designed is what ships.",
 
   "section.work": "Work",
   "section.experience": "Experience",

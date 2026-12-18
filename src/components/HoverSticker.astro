@@ -6,8 +6,9 @@ interface Props {
   width: number;
   height: number;
   tilt?: number;
-  // 'center' floats over the middle of inline links; 'end' hugs the right edge of full-width rows
-  align?: 'center' | 'end';
+  // 'center' floats over the middle of inline links; 'end' hugs the right edge of full-width rows;
+  // 'cursor' replaces the pointer and follows it around the row
+  align?: 'center' | 'end' | 'cursor';
   // Block wrappers keep full-width content (like project rows) laid out as before
   block?: boolean;
   cardWidth?: string;
@@ -24,6 +25,7 @@ const {
 } = Astro.props;
 
 const Tag = block ? 'div' : 'span';
+const followsCursor = align === 'cursor';
 ---
 
 <Tag
@@ -31,9 +33,18 @@ const Tag = block ? 'div' : 'span';
   style={`--sticker-tilt: ${tilt}deg; --sticker-width: ${cardWidth};`}
 >
   <slot />
-  <span class="hover-sticker__card" aria-hidden="true">
-    <img src={src} width={width} height={height} alt="" decoding="async" />
-  </span>
+  {followsCursor ? (
+    // GSAP moves the follower to the pointer; the card inside keeps the CSS pop and tilt
+    <span class="hover-sticker__follower" aria-hidden="true">
+      <span class="hover-sticker__card">
+        <img src={src} width={width} height={height} alt="" decoding="async" />
+      </span>
+    </span>
+  ) : (
+    <span class="hover-sticker__card" aria-hidden="true">
+      <img src={src} width={width} height={height} alt="" decoding="async" />
+    </span>
+  )}
 </Tag>
 
 <style lang="scss">
@@ -41,6 +52,7 @@ const Tag = block ? 'div' : 'span';
 
   .hover-sticker {
     --sticker-x: -50%;
+    --sticker-y: 0px;
 
     position: relative;
     display: inline-block;
@@ -63,7 +75,7 @@ const Tag = block ? 'div' : 'span';
       box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.25), 0 4px 8px -4px rgba(0, 0, 0, 0.15);
       pointer-events: none;
       opacity: 0;
-      transform: translateX(var(--sticker-x)) translateY(6px) scale(0.92) rotate(0deg);
+      transform: translate(var(--sticker-x), calc(var(--sticker-y) + 6px)) scale(0.92) rotate(0deg);
       transform-origin: bottom center;
       transition:
         opacity $duration-fast $ease-out,
@@ -86,6 +98,35 @@ const Tag = block ? 'div' : 'span';
       transform-origin: bottom right;
     }
 
+    // The card is centred on a zero-size follower that GSAP parks under the pointer
+    &__follower {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: $z-sticker;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    &--cursor {
+      --sticker-y: -50%;
+
+      // The sticker stands in for the pointer while it's over the row
+      @media (hover: hover) and (pointer: fine) {
+        &,
+        & :global(*) {
+          cursor: none;
+        }
+      }
+    }
+
+    &--cursor &__card {
+      top: 0;
+      bottom: auto;
+      transform-origin: center;
+    }
+
     // Touch devices tap straight through to the link, so stickers are pointer-only
     @media (hover: none), (pointer: coarse) {
       &__card {
@@ -96,7 +137,7 @@ const Tag = block ? 'div' : 'span';
     &:hover &__card,
     &:has(:focus-visible) &__card {
       opacity: 1;
-      transform: translateX(var(--sticker-x)) translateY(0) scale(1) rotate(var(--sticker-tilt));
+      transform: translate(var(--sticker-x), var(--sticker-y)) scale(1) rotate(var(--sticker-tilt));
       transition:
         opacity $duration-base $ease-out,
         transform $duration-base $ease-out;
@@ -106,8 +147,70 @@ const Tag = block ? 'div' : 'span';
       &__card,
       &:hover &__card,
       &:has(:focus-visible) &__card {
-        transform: translateX(var(--sticker-x)) rotate(var(--sticker-tilt));
+        transform: translate(var(--sticker-x), var(--sticker-y)) rotate(var(--sticker-tilt));
       }
     }
   }
 </style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  function initCursorStickers() {
+    // Touch devices never show stickers, so there is no pointer to follow
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll<HTMLElement>('.hover-sticker--cursor').forEach((sticker) => {
+      const follower = sticker.querySelector<HTMLElement>('.hover-sticker__follower');
+      const card = sticker.querySelector<HTMLElement>('.hover-sticker__card');
+      if (!follower || !card) return;
+
+      // A short trail gives the sticker some weight without feeling laggy as a pointer
+      const follow = { duration: reduceMotion ? 0 : 0.22, ease: 'power3.out' };
+      const toX = gsap.quickTo(follower, 'x', follow);
+      const toY = gsap.quickTo(follower, 'y', follow);
+      let pointer: { x: number; y: number } | null = null;
+
+      // Passing the target as the start value too jumps there instead of easing
+      const moveTo = (x: number, y: number, snap: boolean) => {
+        toX(x, snap ? x : undefined);
+        toY(y, snap ? y : undefined);
+      };
+
+      const track = (snap: boolean) => {
+        if (!pointer) return;
+        const rect = sticker.getBoundingClientRect();
+        moveTo(pointer.x - rect.left, pointer.y - rect.top, snap);
+      };
+
+      // Scrolling slides the row under a still pointer; keep the sticker glued to it
+      const onScroll = () => track(true);
+
+      sticker.addEventListener('mouseenter', (e) => {
+        pointer = { x: e.clientX, y: e.clientY };
+        track(true);
+        window.addEventListener('scroll', onScroll, { passive: true });
+      });
+
+      sticker.addEventListener('mousemove', (e) => {
+        pointer = { x: e.clientX, y: e.clientY };
+        track(false);
+      });
+
+      sticker.addEventListener('mouseleave', () => {
+        pointer = null;
+        window.removeEventListener('scroll', onScroll);
+      });
+
+      // Keyboard focus has no pointer: park the sticker above the row's right end
+      sticker.addEventListener('focusin', () => {
+        if (pointer) return;
+        const rect = sticker.getBoundingClientRect();
+        moveTo(rect.width - 32 - card.offsetWidth / 2, -(card.offsetHeight / 2 + 8), true);
+      });
+    });
+  }
+
+  initCursorStickers();
+</script>
