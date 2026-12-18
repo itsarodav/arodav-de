@@ -4,7 +4,7 @@
 
   "nav.home": "Inicio",
   "nav.back_home": "Volver a inicio",
-  "nav.writing": "Escritos",
+  "nav.writing": "Notas",
   "nav.design": "Versión de diseño",
   "nav.menu": "Menú",
   "nav.open_menu": "Abrir menú",
@@ -23,7 +23,7 @@
 
   "section.work": "Trabajo",
   "section.experience": "Experiencia",
-  "section.writing": "Escritos",
+  "section.writing": "Notas",
 
   "work.mdds.name": "MDDS - Memoria Digital Design System",
   "work.mdds.description": "Sistema de diseño interno. Tokens, componentes, gobernanza",
@@ -64,7 +64,7 @@
 
   "experience.earlier": "Experiencia anterior",
 
-  "writing.read_all": "Leer todos los posts",
+  "writing.read_all": "Leer todas las notas",
 
   "footer.linkedin": "LinkedIn",
   "footer.github": "GitHub",

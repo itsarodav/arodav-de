@@ -4,7 +4,7 @@
 
   "nav.home": "Home",
   "nav.back_home": "Back to home",
-  "nav.writing": "Writing",
+  "nav.writing": "Notes",
   "nav.design": "Design version",
   "nav.menu": "Menu",
   "nav.open_menu": "Open menu",
@@ -23,7 +23,7 @@
 
   "section.work": "Work",
   "section.experience": "Experience",
-  "section.writing": "Writing",
+  "section.writing": "Notes",
 
   "work.mdds.name": "MDDS - Memoria Digital Design System",
   "work.mdds.description": "Internal design system. Tokens, components, governance",
@@ -64,7 +64,7 @@
 
   "experience.earlier": "Earlier experience",
 
-  "writing.read_all": "Read all posts",
+  "writing.read_all": "Read all notes",
 
   "footer.linkedin": "LinkedIn",
   "footer.github": "GitHub",

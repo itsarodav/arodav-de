@@ -1,6 +1,6 @@
 ---
 import '@/styles/main.scss';
-import { type Lang, defaultLang } from '@/i18n';
+import { type Lang, defaultLang, getAlternatePath, isArticlePath } from '@/i18n';
 
 interface Props {
   title: string;
@@ -9,6 +9,14 @@ interface Props {
 }
 
 const { title, description, lang = defaultLang } = Astro.props;
+
+// hreflang tells search engines each page's twin in the other language.
+// Articles use different slugs per language, so they only declare themselves.
+const pathname = Astro.url.pathname;
+const siteUrl = 'https://arodav.com';
+const hasTwin = !isArticlePath(pathname);
+const enPath = lang === 'en' ? pathname : getAlternatePath(pathname, 'en');
+const esPath = lang === 'es' ? pathname : getAlternatePath(pathname, 'es');
 ---
 
 <!doctype html>
@@ -16,6 +24,47 @@ const { title, description, lang = defaultLang } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    {/* Language: an explicit choice from the switcher wins; otherwise follow the browser.
+        Runs first so a redirect happens before anything paints. */}
+    <script is:inline>
+      (function () {
+        var KEY = 'arodav-lang';
+
+        // Remember the visitor's pick whenever they use the language switcher
+        document.addEventListener('click', function (e) {
+          var link = e.target.closest && e.target.closest('[data-lang-switch]');
+          if (!link) return;
+          try { localStorage.setItem(KEY, link.getAttribute('data-lang-switch')); } catch (err) {}
+        });
+
+        // Crawlers must see each URL as-is, or the Spanish pages never get indexed
+        if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return;
+
+        var path = location.pathname;
+        // Articles have different slugs per language, so a twin URL may not exist
+        if (/^\/(es\/)?writing\/[^/]+/.test(path)) return;
+
+        var current = path === '/es' || path.indexOf('/es/') === 0 ? 'es' : 'en';
+        var wanted = null;
+        try { wanted = localStorage.getItem(KEY); } catch (err) {}
+
+        if (wanted !== 'en' && wanted !== 'es') {
+          // First match wins; Catalan, Galician and Basque readers get Spanish; anything else English
+          wanted = 'en';
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          for (var i = 0; i < prefs.length; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en') break;
+            if (base === 'es' || base === 'ca' || base === 'gl' || base === 'eu') { wanted = 'es'; break; }
+          }
+        }
+
+        if (wanted === current) return;
+        var target = wanted === 'es' ? '/es' + (path === '/' ? '' : path) : path.replace(/^\/es/, '') || '/';
+        location.replace(target + location.search + location.hash);
+      })();
+    </script>
     <meta name="description" content={description} />
 
     <!-- Open Graph -->
@@ -31,6 +80,16 @@ const { title, description, lang = defaultLang } = Astro.props;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content="https://arodav.com/og-image-arodav.jpg" />
+
+    {hasTwin ? (
+      <>
+        <link rel="alternate" hreflang="en" href={siteUrl + enPath} />
+        <link rel="alternate" hreflang="es" href={siteUrl + esPath} />
+        <link rel="alternate" hreflang="x-default" href={siteUrl + enPath} />
+      </>
+    ) : (
+      <link rel="alternate" hreflang={lang} href={siteUrl + pathname} />
+    )}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

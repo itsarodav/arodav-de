@@ -20,7 +20,15 @@ export function useTranslations(lang: Lang) {
   };
 }
 
+// Article slugs differ per language (why-learn-tech-stack ↔ por-que-aprender-tu-stack)
+export function isArticlePath(path: string): boolean {
+  return /^\/(es\/)?writing\/[^/]+/.test(path);
+}
+
 export function getAlternatePath(currentPath: string, targetLang: Lang): string {
+  // No slug mapping between translations yet, so an article switches to the other notes list
+  if (isArticlePath(currentPath)) return getWritingPath(targetLang);
+
   const isDefaultLang = !currentPath.startsWith('/es');
 
   if (targetLang === 'es' && isDefaultLang) {
